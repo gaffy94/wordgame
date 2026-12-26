@@ -95,21 +95,24 @@ public final class WordGame extends JPanel {
         showPuzzle(false);
         try {
             pools = loader.load();
-            start.setEnabled(true);
-            start.requestFocusInWindow();
+        } catch (Difficulty.EmptyPoolException error) {
+            pools = error.available;
         } catch (IOException | RuntimeException error) {
             message.setText(LOAD_ERROR);
             selector.setVisible(false);
             retry.setVisible(true);
             retry.requestFocusInWindow();
+            return;
         }
+        start.setEnabled(true);
+        start.requestFocusInWindow();
     }
 
     private void startGame() {
         if (game != null || pools == null) return;
         Difficulty level = Difficulty.normalize(options.getSelection().getActionCommand());
         List<String> pool = pools.get(level);
-        if (pool.isEmpty()) {
+        if (pool == null || pool.isEmpty()) {
             message.setText("This difficulty is currently unavailable. Choose another level.");
             return;
         }

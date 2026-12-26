@@ -15,4 +15,4 @@ On Windows use `;` between classpath entries. The desktop game runs independentl
 
 Choose Easy (3 words), Medium (5), or Hard (7) and press Start. Use Tab to move between controls, arrow keys to change difficulty, and Space to activate a button. Type the unscrambled word and press Enter. New game clears progress and returns to the selector. Java Preferences remembers the last selection on this device. The initial default is Easy.
 
-Edit `src/main/resources/difficulties.properties` to change the pools. Each entry lists distinct uppercase words separated by commas. Playable pools must increase in size from Easy through Hard. Leave a value empty to temporarily disable that level.
+Edit `src/main/resources/difficulties.properties` to change the pools. Each entry lists distinct uppercase words separated by commas. A complete configuration requires 0 < Easy < Medium < Hard by distinct word count. An empty entry makes the configuration incomplete. The client can still offer the other levels if their counts leave room for the missing level.

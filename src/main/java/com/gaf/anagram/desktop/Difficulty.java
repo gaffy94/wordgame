@@ -25,28 +25,41 @@ enum Difficulty {
         return parse(data);
     }
 
+    // A partial catalog can support recovery, but is never a valid three-level configuration.
+    static final class EmptyPoolException extends IllegalArgumentException {
+        final Map<Difficulty, List<String>> available;
+
+        EmptyPoolException(Map<Difficulty, List<String>> available) {
+            super("Empty difficulty pool");
+            this.available = Collections.unmodifiableMap(available);
+        }
+    }
+
     static Map<Difficulty, List<String>> parse(Properties data) {
         Map<Difficulty, List<String>> pools = new EnumMap<>(Difficulty.class);
-        int previous = 0;
+        int minimum = 1;
         for (Difficulty level : values()) {
             String raw = data.getProperty(level.name());
             if (raw == null) throw new IllegalArgumentException("Missing " + level);
             List<String> words = new ArrayList<>();
-            // Empty levels are unavailable. Keep the remaining playable levels ordered.
-            if (!raw.trim().isEmpty()) {
-                for (String token : raw.split(",", -1)) {
-                    String word = token.trim();
-                    if (!word.matches("[A-Z]{2,}") || words.contains(word)
-                            || word.chars().distinct().count() < 2) {
-                        throw new IllegalArgumentException("Invalid word in " + level);
-                    }
-                    words.add(word);
-                }
-                if (words.size() <= previous) throw new IllegalArgumentException("Unordered pools");
-                previous = words.size();
+            if (raw.trim().isEmpty()) {
+                // Reserve a count for the missing level so a replacement can fit.
+                minimum++;
+                continue;
             }
+            for (String token : raw.split(",", -1)) {
+                String word = token.trim();
+                if (!word.matches("[A-Z]{2,}") || words.contains(word)
+                        || word.chars().distinct().count() < 2) {
+                    throw new IllegalArgumentException("Invalid word in " + level);
+                }
+                words.add(word);
+            }
+            if (words.size() < minimum) throw new IllegalArgumentException("Unordered pools");
+            minimum = words.size() + 1;
             pools.put(level, Collections.unmodifiableList(words));
         }
+        if (pools.size() != values().length) throw new EmptyPoolException(pools);
         return Collections.unmodifiableMap(pools);
     }
 }

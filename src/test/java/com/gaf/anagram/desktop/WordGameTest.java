@@ -135,6 +135,26 @@ class WordGameTest {
     }
 
     @Test
+    void emptyPoolsCannotPassOrderingValidation() {
+        Properties data = new Properties();
+        data.setProperty("Easy", "SOAP");
+        data.setProperty("Medium", "");
+        data.setProperty("Hard", "CARE,CLEAN");
+        assertThrows(IllegalArgumentException.class, () -> Difficulty.parse(data));
+
+        for (Difficulty missing : Difficulty.values()) {
+            data.setProperty("Easy", "SOAP");
+            data.setProperty("Medium", "MASK,CARE");
+            data.setProperty("Hard", "FEVER,CLEAN,VIRUS");
+            data.setProperty(missing.name(), " ");
+            Difficulty.EmptyPoolException error = assertThrows(Difficulty.EmptyPoolException.class,
+                    () -> Difficulty.parse(data));
+            assertFalse(error.available.containsKey(missing));
+            assertEquals(2, error.available.size());
+        }
+    }
+
+    @Test
     void loadRetryAndUnavailablePool() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             AtomicInteger loads = new AtomicInteger();
@@ -143,7 +163,7 @@ class WordGameTest {
                 Properties data = new Properties();
                 data.setProperty("Easy", "SOAP");
                 data.setProperty("Medium", "");
-                data.setProperty("Hard", "CARE,CLEAN");
+                data.setProperty("Hard", "CARE,CLEAN,VIRUS");
                 return Difficulty.parse(data);
             }, size -> 0);
             expect("Unable to load difficulty levels. Check your connection and try again.");
