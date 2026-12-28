@@ -1,25 +1,18 @@
 # wordgame
 Fun Word Game with References to Popular Terms You need to know about during this Corona Virus Epidemic
 
-## Scored timed attempts
+## Desktop anagrams
 
-Serve the application over HTTPS and open the same-origin page at `/`. Configure
-TLS on the servlet container or use a trusted TLS proxy that reports secure
-requests to Spring. Provision each player's email and BCrypt password hash in
-`users.email` and `users.password_hash`. Accounts without a hash cannot sign in.
-The former automatic account creation flow is disabled.
+Run the offline Swing game from the repository root with a JDK (Java 8 or later).
 
-POST form fields `username` (email) and `password` to `/login`. The browser
-manages a Secure, HttpOnly session cookie. Sessions are local to the servlet
-container and expire at 30 minutes idle or on logout. Use sticky sessions
-when running multiple instances.
+```sh
+mkdir -p target/desktop
+javac -d target/desktop src/main/java/com/gaf/anagram/desktop/*.java
+java -cp target/desktop:src/main/resources com.gaf.anagram.desktop.WordGame
+```
 
-POST JSON `{"mode":"EASY"}` to `/api/anagram/attempts`. Supported modes are
-EASY, MEDIUM and HARD. A 200 response contains the attempt ID, player ID,
-mode, startedAt and expiresAt. Times and the X-Server-Time header use Unix
-milliseconds. Starts reuse an active attempt for the same account and mode
-until its 120 seconds elapse. A 401 requires sign-in. Retry a 503 with the
-same mode. The browser only starts its display timer after a successful start.
+On Windows use `;` between classpath entries. The desktop game runs independently of the Spring service and does not update server scores.
 
-Run the Java tests with Maven and the browser logic tests with
-`node --test src/test/js/game.test.js`.
+Choose Easy (3 words), Medium (5), or Hard (7) and press Start. Use Tab to move between controls, arrow keys to change difficulty, and Space to activate a button. Type the unscrambled word and press Enter. New game clears progress and returns to the selector. Java Preferences remembers the last selection on this device. The initial default is Easy.
+
+Edit `src/main/resources/difficulties.properties` to change the pools. Each entry lists distinct uppercase words separated by commas. A complete configuration requires 0 < Easy < Medium < Hard by distinct word count. An empty entry makes the configuration incomplete. The client can still offer the other levels if their counts leave room for the missing level.
