@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scored timed game</title>
+<style>
+  body { font: 1.1rem system-ui; margin: 10vh auto; max-width: 28rem; padding: 1rem; color: #173847 }
+  input, select, button { font: inherit; padding: .55rem; margin: .4rem 0; border: 1px solid; border-radius: .4rem }
+  button { background: #136657; color: white; cursor: pointer }
+  label { display: block }
+</style>
+<main>
+  <h1>Scored timed game</h1>
+  <label>Difficulty
+    <select id="mode">
+      <option value="EASY">Easy</option>
+      <option value="MEDIUM">Medium</option>
+      <option value="HARD">Hard</option>
+    </select>
+  </label>
+  <button id="start">Start game</button>
+  <p id="message" role="status"></p>
+  <form id="login" method="post" action="/login" hidden>
+    <label>Email <input type="email" name="username" autocomplete="username" required></label>
+    <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+    <button>Sign in and start</button>
+  </form>
+  <output id="timer"></output>
+</main>
+<script src="/game.js"></script>
+</html>
