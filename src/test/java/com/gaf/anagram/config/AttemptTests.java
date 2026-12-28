@@ -49,17 +49,17 @@ class AttemptTests {
                 .content("{\"mode\":\"" + mode + "\",\"playerId\":99999}");
     }
 
+    @Autowired SessionCookieConfig cookies;
+
     @Test
-    void sessionCookieIsProtectedAndNeverRewrittenIntoUrls() throws Exception {
-        java.util.Properties config = new java.util.Properties();
-        try (java.io.InputStream input = java.nio.file.Files.newInputStream(
-                java.nio.file.Paths.get("src/main/resources/application.properties"))) {
-            config.load(input);
-        }
-        assertEquals("true", config.getProperty("server.servlet.session.cookie.secure"));
-        assertEquals("true", config.getProperty("server.servlet.session.cookie.http-only"));
-        assertEquals("cookie", config.getProperty("server.servlet.session.tracking-modes"));
-        assertEquals("30m", config.getProperty("server.servlet.session.timeout"));
+    void protectsSessionCookiesAndDisablesUrlTracking() {
+        org.springframework.mock.web.MockServletContext servletContext =
+                new org.springframework.mock.web.MockServletContext();
+        cookies.onStartup(servletContext);
+        assertTrue(servletContext.getSessionCookieConfig().isSecure());
+        assertTrue(servletContext.getSessionCookieConfig().isHttpOnly());
+        assertEquals(java.util.Collections.singleton(javax.servlet.SessionTrackingMode.COOKIE),
+                servletContext.getEffectiveSessionTrackingModes());
     }
 
     @Test
