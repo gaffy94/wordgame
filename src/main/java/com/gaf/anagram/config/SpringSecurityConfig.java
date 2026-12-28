@@ -1,17 +1,14 @@
 package com.gaf.anagram.config;
 
 
-import com.gaf.anagram.services.UserDetailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.security.SecurityProperties;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-import org.springframework.security.crypto.password.NoOpPasswordEncoder;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 
 @Order(SecurityProperties.BASIC_AUTH_ORDER)
@@ -26,14 +23,6 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
     @Autowired
     private RESTAuthenticationSuccessHandler authenticationSuccessHandler;
 
-    @Autowired
-    UserDetailService userDetailService;
-
-    @Autowired
-    public void configureGlobal(AuthenticationManagerBuilder auth) throws Exception {
-        auth.userDetailsService(userDetailService).passwordEncoder(passwordEncoder());
-    }
-
     @Override
     protected void configure(
             AuthenticationManagerBuilder auth) throws Exception {
@@ -43,7 +32,10 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
 
     @Override
     protected void configure(HttpSecurity http) throws Exception {
-        System.out.println("Are ypou picking up my config");
+        http.requiresChannel().anyRequest().requiresSecure();
+        http.addFilterBefore(new SessionActivityFilter(),
+                org.springframework.security.web.context.SecurityContextPersistenceFilter.class);
+        http.requestCache().disable();
         http.authorizeRequests().antMatchers("/api/**", "/websocket/**").authenticated();
         http.csrf().disable();
         http.formLogin().loginPage("/login");
@@ -52,16 +44,9 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
         http.formLogin().failureHandler(authenticationFailureHandler);
         http.logout()
                 .invalidateHttpSession(true)
-                .deleteCookies("SESSION")
+                .deleteCookies("JSESSIONID")
                 .clearAuthentication(true)
                 .logoutSuccessHandler((new HttpStatusReturningLogoutSuccessHandler(HttpStatus.OK)));
     }
-
-    @SuppressWarnings("deprecation")
-    @Bean
-    public static NoOpPasswordEncoder passwordEncoder() {
-        return (NoOpPasswordEncoder) NoOpPasswordEncoder.getInstance();
-    }
-
 
 }

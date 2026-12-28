@@ -19,6 +19,18 @@ public class User implements Serializable {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "password_hash")
+    private String passwordHash;
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
     @Column(name = "fullname")
     private String fullName;
 
